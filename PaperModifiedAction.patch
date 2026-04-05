@@ -1,0 +1,74 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: YZ_Ljc_ <your@email.com>
+Date: Sun, 5 Apr 2026 14:00:00 +0900
+Subject: [PATCH] Customize server branding and relax keepalive validation
+
+Customize server version output to use ATRI CORE branding with MiniMessage
+formatting in VersionCommand and PaperVersionCommand. Simplify Bukkit
+getVersionMessage implementation.
+
+Additionally, disable strict keepalive packet validation to tolerate
+out-of-order or unmatched responses, improving compatibility under
+unstable network conditions.
+
+diff --git a/paper-api/src/main/java/org/bukkit/Bukkit.java b/paper-api/src/main/java/org/bukkit/Bukkit.java
+index XXXXXXX..XXXXXXX 100644
+--- a/paper-api/src/main/java/org/bukkit/Bukkit.java
++++ b/paper-api/src/main/java/org/bukkit/Bukkit.java
+@@ -123,6 +123,7 @@ public final class Bukkit {
+     @NotNull
+     public static String getVersionMessage() {
+         final io.papermc.paper.ServerBuildInfo version = io.papermc.paper.ServerBuildInfo.buildInfo();
+-        return version.asString(...);
++        return getBukkitVersion();
+         // Paper end
+     }
+ }
+
+diff --git a/paper-api/src/main/java/org/bukkit/command/defaults/VersionCommand.java b/paper-api/src/main/java/org/bukkit/command/defaults/VersionCommand.java
+index XXXXXXX..XXXXXXX 100644
+--- a/paper-api/src/main/java/org/bukkit/command/defaults/VersionCommand.java
++++ b/paper-api/src/main/java/org/bukkit/command/defaults/VersionCommand.java
+@@ -258,6 +258,16 @@ public class VersionCommand extends BukkitCommand {
++        final io.papermc.paper.ServerBuildInfo version = io.papermc.paper.ServerBuildInfo.buildInfo();
++        String miniMsg =
++            "<gradient:#F7B5F9:#FFFFFF>This server is running </gradient>"
++                + "<gradient:#52C0FF:#AEE6FE><bold>ATRI</bold></gradient>"
++                + "<gradient:#F7B5F9:#FFFFFF> CORE, a modified version of Paper Server version "
++                + version.asString(io.papermc.paper.ServerBuildInfo.StringRepresentation.VERSION_FULL)
++                + " (Implementing API version " + msg + ")</gradient>\n"
++                + "<gradient:#52C0FF:#F7B5F9>Modified by <bold>YZ_Ljc_</bold></gradient>";
+
+diff --git a/paper-server/patches/features/0024-Improve-keepalive-ping-system.patch b/paper-server/patches/features/0024-Improve-keepalive-ping-system.patch
+@@ -170,6 +170,16 @@
++        // Disabled strict keepalive validation to allow out-of-order responses
++        // This prevents unnecessary disconnects under unstable network conditions
++        //if (!this.processedDisconnect) {
++        //    LOGGER.info("Disconnecting {} for sending keepalive response ({}) out-of-order!", this.playerProfile().name(), packet.getId());
++        //    this.disconnectAsync(TIMEOUT_DISCONNECTION_MESSAGE, io.papermc.paper.connection.DisconnectionReason.TIMEOUT);
++        //    return;
++        //}
+
+diff --git a/paper-server/src/main/java/io/papermc/paper/command/PaperVersionCommand.java b/paper-server/src/main/java/io/papermc/paper/command/PaperVersionCommand.java
+index XXXXXXX..XXXXXXX 100644
+--- a/paper-server/src/main/java/io/papermc/paper/command/PaperVersionCommand.java
++++ b/paper-server/src/main/java/io/papermc/paper/command/PaperVersionCommand.java
+@@ -166,6 +166,18 @@ public class PaperVersionCommand {
++            String miniMsg =
++                "<gradient:#F7B5F9:#ffffff>This server is running </gradient>"
++                    + "<gradient:#52C0FF:#AEE6FE><bold>Atri-MyDearServer</bold></gradient>"
++                    + "<gradient:#F7B5F9:#AEE6FE>, a modified version of Paper Server version "
++                    + version.asString(io.papermc.paper.ServerBuildInfo.StringRepresentation.VERSION_FULL)
++                    + " (Implementing API version " + Bukkit.getBukkitVersion() + ")</gradient>"
++                    + "\n<gradient:#AEE6FE:#F7B5F9><bold>Modified by YZ_Ljc_</bold></gradient>";
+diff --git a/paper-server/src/minecraft/java/net/minecraft/server/MinecraftServer.java b/paper-server/src/minecraft/java/net/minecraft/server/MinecraftServer.java
+index XXXXXXX..XXXXXXX 100644
+--- a/paper-server/src/minecraft/java/net/minecraft/server/MinecraftServer.java
++++ b/paper-server/src/minecraft/java/net/minecraft/server/MinecraftServer.java
+@@ -1952,7 +1952,7 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
+     }
+
+     public String getServerModName() {
+-        return "Paper";
++        return "Atri-MyDearServer"; // YZ_Ljc_ Modified to return custom server name instead of "Paper"
+     }
