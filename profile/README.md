@@ -64,7 +64,7 @@
 
 * GitHub：
   https://github.com/Atri-DevTeam
-* Email:
+* Email：
   contact@yzljc.top
 
 ---
